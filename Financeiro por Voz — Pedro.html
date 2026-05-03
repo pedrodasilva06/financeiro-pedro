@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)file:///Users/pedroaraujo/Downloads/index_1.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Financeiro por Voz — Pedro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --verde: #0F6E56;
+  --verde-med: #1D9E75;
+  --verde-claro: #E1F5EE;
+  --amarelo: #F5C518;
+  --bg: #F2F0E8;
+  --bg2: #E8E5DA;
+  --card: #FAFAF6;
+  --texto: #1E1C16;
+  --texto2: #7A7060;
+  --borda: #D5D0C0;
+  --entrada-bg: #E0F7EE;
+  --saida-bg: #FEF0EE;
+  --entrada-txt: #0A6040;
+  --saida-txt: #C0200C;
+  --r: 16px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: 'DM Mono', monospace;
+  background: var(--bg);
+  color: var(--texto);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.header {
+  background: var(--verde);
+  padding: 40px 20px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:160px; height:160px; border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.header-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; }
+.header-top h1 { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:white; line-height:1.2; }
+.header-top p { font-size:10px; color:rgba(255,255,255,0.5); margin-top:3px; }
+.badge { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.2); color:white; font-family:'Syne',sans-serif; font-size:9px; font-weight:700; padding:4px 10px; border-radius:20px; letter-spacing:.06em; white-space:nowrap; }
+
+.saldo-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.saldo-item { background:rgba(255,255,255,0.1); border-radius:10px; padding:10px; }
+.saldo-item label { font-size:8px; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:3px; }
+.saldo-item span { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:white; display:block; }
+
+.mes-wrap { padding:12px 16px 4px; }
+.mes-scroll { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; }
+.mes-scroll::-webkit-scrollbar { display:none; }
+.mes-btn { flex-shrink:0; padding:5px 13px; border-radius:20px; border:1px solid var(--borda); background:var(--card); font-family:'DM Mono',monospace; font-size:10px; color:var(--texto2); cursor:pointer; transition:all .15s; }
+.mes-btn.ativo { background:var(--verde); color:white; border-color:var(--verde); }
+
+.main { padding:12px 16px; display:flex; flex-direction:column; gap:12px; }
+
+/* MIC CARD */
+.mic-card { background:var(--card); border-radius:var(--r); border:1px solid var(--borda); box-shadow:var(--shadow); overflow:hidden; }
+.mic-inner { padding:28px 20px 20px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+
+.mic-btn {
+  width:90px; height:90px; border-radius:50%; border:none;
+  background:var(--verde); color:white; font-size:34px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .2s; box-shadow:0 4px 20px rgba(15,110,86,.35);
+  user-select:none; -webkit-user-select:none;
+}
+.mic-btn:active { transform:scale(.95); }
+.mic-btn.ouvindo { background:#DC2626; box-shadow:0 4px 20px rgba(220,38,38,.4); animation:pulseRec 1.2s infinite; }
+.mic-btn.analisando { background:var(--amarelo); box-shadow:0 4px 20px rgba(245,197,24,.4); }
+@keyframes pulseRec {
+  0%,100% { box-shadow:0 4px 20px rgba(220,38,38,.4); }
+  50% { box-shadow:0 4px 40px rgba(220,38,38,.7), 0 0 0 14px rgba(220,38,38,.1); }
+}
+
+.wave { display:none; align-items:flex-end; gap:3px; height:28px; }
+.wave.show { display:flex; }
+.wb { width:4px; background:var(--verde-med); border-radius:2px; animation:wa .8s ease infinite; }
+.wb:nth-child(1){height:8px;animation-delay:0s}
+.wb:nth-child(2){height:20px;animation-delay:.1s}
+.wb:nth-child(3){height:13px;animation-delay:.2s}
+.wb:nth-child(4){height:24px;animation-delay:.3s}
+.wb:nth-child(5){height:10px;animation-delay:.4s}
+.wb:nth-child(6){height:17px;animation-delay:.15s}
+.wb:nth-child(7){height:6px;animation-delay:.25s}
+@keyframes wa { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.8)} }
+
+.mic-status { font-family:'Syne',sans-serif; font-size:13px; font-weight:600; color:var(--texto2); text-align:center; }
+.mic-status.rec { color:#DC2626; }
+.mic-status.ok { color:var(--verde); }
+
+.mic-hint { font-size:10px; color:var(--texto2); text-align:center; line-height:1.65; padding:0 8px; }
+.mic-hint strong { color:var(--verde); }
+
+/* TRANSCRIÇÃO */
+.transcricao { margin:0 16px; background:var(--bg2); border-radius:10px; padding:12px 14px; display:none; font-size:12px; color:var(--texto); line-height:1.6; border-left:3px solid var(--verde-med); }
+.transcricao.show { display:block; }
+.transcricao label { font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:var(--texto2); display:block; margin-bottom:6px; }
+
+/* LOADING */
+.loading { display:none; align-items:center; gap:12px; background:rgba(245,197,24,.2); border:1px solid rgba(245,197,24,.4); border-radius:10px; padding:12px 16px; }
+.loading.show { display:flex; }
+.dots { display:flex; gap:4px; }
+.dots span { width:6px; height:6px; border-radius:50%; background:var(--verde); animation:bonce 1s infinite; }
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bonce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+.loading p { font-family:'Syne',sans-serif; font-size:12px; font-weight:600; color:var(--texto); }
+
+/* PREVIEW */
+.preview-card { background:var(--card); border-radius:var(--r); border:1px solid var(--borda); box-shadow:var(--shadow); overflow:hidden; display:none; }
+.preview-card.show { display:block; }
+.preview-hd { background:var(--bg2); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; }
+.preview-hd span { font-family:'Syne',sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.pcount { background:var(--verde); color:white; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; font-family:'Syne',sans-serif; }
+
+.li { padding:12px 16px; border-bottom:1px solid var(--bg2); display:flex; align-items:center; gap:12px; animation:slin .25s ease; }
+.li:last-of-type { border-bottom:none; }
+@keyframes slin { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+.li-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.li-icon.entrada { background:var(--entrada-bg); }
+.li-icon.saida { background:var(--saida-bg); }
+.li-info { flex:1; min-width:0; }
+.li-desc { font-size:12px; font-weight:500; color:var(--texto); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.li-meta { font-size:10px; color:var(--texto2); margin-top:2px; display:flex; gap:6px; }
+.ctag { background:var(--bg2); padding:1px 6px; border-radius:4px; font-size:9px; }
+.li-val { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; flex-shrink:0; }
+.li-val.entrada { color:var(--entrada-txt); }
+.li-val.saida { color:var(--saida-txt); }
+
+.preview-actions { display:flex; gap:8px; padding:12px 16px; background:var(--bg2); border-top:1px solid var(--borda); }
+
+/* EXTRATO */
+.extrato-card { background:var(--card); border-radius:var(--r); border:1px solid var(--borda); box-shadow:var(--shadow); overflow:hidden; }
+.extrato-hd { padding:10px 16px; background:var(--bg2); display:flex; justify-content:space-between; align-items:center; }
+.extrato-hd span { font-family:'Syne',sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.extrato-hd a { font-size:10px; color:var(--verde); text-decoration:none; font-weight:500; }
+.vazio { padding:30px 20px; text-align:center; color:var(--texto2); font-size:11px; line-height:1.7; }
+.vazio .big { font-size:30px; display:block; margin-bottom:10px; }
+.ei { padding:11px 16px; border-bottom:1px solid var(--bg2); display:flex; align-items:center; gap:10px; }
+.ei:last-child { border-bottom:none; }
+.ei-data { width:36px; font-size:9px; color:var(--texto2); text-align:center; flex-shrink:0; line-height:1.4; }
+.ei-info { flex:1; min-width:0; }
+.ei-desc { font-size:11px; color:var(--texto); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ei-cat { font-size:9px; color:var(--texto2); margin-top:1px; }
+.ei-val { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; flex-shrink:0; }
+.ei-val.entrada { color:var(--entrada-txt); }
+.ei-val.saida { color:var(--saida-txt); }
+
+/* BOTÕES */
+.btn-p { flex:1; background:var(--verde); color:white; border:none; border-radius:10px; padding:13px; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all .15s; }
+.btn-p:hover { background:var(--verde-med); }
+.btn-p:disabled { opacity:.45; cursor:not-allowed; }
+.btn-s { background:var(--bg); color:var(--texto2); border:1px solid var(--borda); border-radius:10px; padding:13px 16px; font-family:'Syne',sans-serif; font-size:12px; font-weight:600; cursor:pointer; }
+
+.sheets-link { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--borda); border-radius:var(--r); padding:14px 16px; text-decoration:none; box-shadow:var(--shadow); }
+.sl-icon { width:36px; height:36px; background:#16A34A; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.sl-info { flex:1; }
+.sl-info strong { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; color:var(--verde); display:block; }
+.sl-info span { font-size:10px; color:var(--texto2); }
+
+.erro { background:var(--saida-bg); border:1px solid #FECACA; color:var(--saida-txt); padding:10px 14px; border-radius:10px; font-size:11px; line-height:1.5; display:none; }
+.erro.show { display:block; }
+
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--verde); color:white; padding:11px 22px; border-radius:24px; font-family:'Syne',sans-serif; font-size:12px; font-weight:700; transition:transform .3s cubic-bezier(.34,1.56,.64,1); z-index:999; white-space:nowrap; box-shadow:0 4px 20px rgba(15,110,86,.4); }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* AVISO CHROME */
+.aviso-chrome { background:#FFF3CD; border:1px solid #FFDC6B; border-radius:10px; padding:12px 14px; font-size:11px; color:#7B4F00; line-height:1.6; }
+.aviso-chrome strong { display:block; margin-bottom:4px; font-family:'Syne',sans-serif; font-size:12px; }
+
+.pb { padding-bottom:32px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>🎤 Financeiro<br>por Voz</h1>
+      <p>Pedro Araujo — Corretor Imobiliário</p>
+    </div>
+    <div class="badge">GOOGLE SHEETS</div>
+  </div>
+  <div class="saldo-grid">
+    <div class="saldo-item"><label>Entradas</label><span id="tot-e">R$0</span></div>
+    <div class="saldo-item"><label>Saídas</label><span id="tot-s">R$0</span></div>
+    <div class="saldo-item"><label>Saldo</label><span id="tot-l" style="color: white;">R$0</span></div>
+  </div>
+</div>
+
+<div class="mes-wrap"><div class="mes-scroll" id="mes-scroll"><button class="mes-btn">Jan</button><button class="mes-btn">Fev</button><button class="mes-btn">Mar</button><button class="mes-btn">Abr</button><button class="mes-btn ativo">Mai</button><button class="mes-btn">Jun</button><button class="mes-btn">Jul</button><button class="mes-btn">Ago</button><button class="mes-btn">Set</button><button class="mes-btn">Out</button><button class="mes-btn">Nov</button><button class="mes-btn">Dez</button></div></div>
+
+<div class="main">
+
+  <!-- AVISO SE NÃO FOR CHROME -->
+  <div class="aviso-chrome" id="aviso-chrome" style="display:none">
+    <strong>⚠️ Use o Google Chrome</strong>
+    A gravação de voz funciona melhor no Chrome. Outros navegadores podem não reconhecer o áudio.
+  </div>
+
+  <!-- MIC -->
+  <div class="mic-card">
+    <div class="mic-inner">
+      <div class="wave" id="wave">
+        <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+        <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+      </div>
+      <button class="mic-btn" id="mic-btn" onclick="toggleGravacao()">🎤</button>
+      <div class="mic-status" id="mic-status">Toque para gravar</div>
+      <div class="mic-hint">
+        Fale algo como:<br>
+        <strong>"Recebi 8 mil de comissão, gastei 150 no iFood e 400 de gasolina"</strong>
+      </div>
+    </div>
+    <div class="transcricao show" id="transcricao">
+      <label>Transcrição reconhecida</label>
+      <span id="transcricao-txt">recebi 7000</span>
+    </div>
+  </div>
+
+  <div class="loading" id="loading"><div class="dots"><span></span><span></span><span></span></div><p id="loading-msg">Identificando lançamentos com IA...</p></div>
+  <div class="erro show" id="erro">Erro na análise da IA. Verifique sua conexão e tente novamente.</div>
+
+  <!-- PREVIEW -->
+  <div class="preview-card" id="preview">
+    <div class="preview-hd"><span>Lançamentos identificados</span><span class="pcount" id="pcount">0</span></div>
+    <div id="preview-lista"></div>
+    <div class="preview-actions">
+      <button class="btn-s" onclick="cancelar()">✕</button>
+      <button class="btn-p" id="btn-confirmar" onclick="confirmar()">✓ Salvar no Google Sheets</button>
+    </div>
+  </div>
+
+  <!-- EXTRATO -->
+  <div class="extrato-card">
+    <div class="extrato-hd">
+      <span>Lançamentos do mês</span>
+      <a href="https://docs.google.com/spreadsheets/d/1K77vvxf_37mT72svSEh6q4KPOvA-dCIQKArhJtQQb0w/edit" target="_blank">Ver Sheets ↗</a>
+    </div>
+    <div id="extrato"><div class="vazio"><span class="big">🎤</span>Grave um áudio e a IA lança<br>tudo automaticamente aqui e no Sheets.</div></div>
+  </div>
+
+  <a class="sheets-link" href="https://docs.google.com/spreadsheets/d/1K77vvxf_37mT72svSEh6q4KPOvA-dCIQKArhJtQQb0w/edit" target="_blank">
+    <div class="sl-icon">📊</div>
+    <div class="sl-info"><strong>Abrir Planilha Completa</strong><span>Google Sheets — Financeiro Pedro</span></div>
+    <span style="color:var(--texto2);font-size:16px">→</span>
+  </a>
+
+  <div class="pb"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyb-IOp_OtUxtZHKacraTpClZGaR3bmlQTBvZpr-oESy9hcSnfZKUy_DZa_DLST7g6h/exec';
+const CLAUDE_URL = 'https://api.anthropic.com/v1/messages';
+const MESES_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MESES_ABR  = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const KEY = 'fin_pedro_v3';
+
+let mesAtivo = new Date().getMonth();
+let anoAtivo = new Date().getFullYear();
+let pendentes = [];
+let recognition = null;
+let escutando = false;
+let transcricaoFinal = '';
+
+// ── INIT ─────────────────────────────────────────────────────────────────
+function init() {
+  // Verifica suporte
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    document.getElementById('aviso-chrome').style.display = 'block';
+    document.getElementById('mic-btn').disabled = true;
+    document.getElementById('mic-status').textContent = 'Navegador não suportado';
+    return;
+  }
+
+  // Detecta não-Chrome
+  const isChrome = /Chrome/.test(navigator.userAgent) && /Google Inc/.test(navigator.vendor);
+  if (!isChrome) document.getElementById('aviso-chrome').style.display = 'block';
+
+  // Configura recognition
+  recognition = new SpeechRecognition();
+  recognition.lang = 'pt-BR';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    escutando = true;
+    setMicState('rec');
+    document.getElementById('wave').classList.add('show');
+    transcricaoFinal = '';
+  };
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) transcricaoFinal += t;
+      else interim = t;
+    }
+    // Mostra texto em tempo real
+    const display = transcricaoFinal + (interim ? ' ' + interim : '');
+    if (display.trim()) {
+      document.getElementById('transcricao-txt').textContent = display;
+      document.getElementById('transcricao').classList.add('show');
+    }
+  };
+
+  recognition.onerror = (e) => {
+    escutando = false;
+    document.getElementById('wave').classList.remove('show');
+    resetMic();
+    if (e.error === 'not-allowed') mostrarErro('Microfone bloqueado. Clique no cadeado na barra do Chrome e permita o microfone.');
+    else if (e.error === 'no-speech') mostrarErro('Nenhuma fala detectada. Tente falar mais perto do microfone.');
+    else mostrarErro('Erro de reconhecimento: ' + e.error + '. Tente novamente.');
+  };
+
+  recognition.onend = () => {
+    escutando = false;
+    document.getElementById('wave').classList.remove('show');
+    if (transcricaoFinal.trim()) {
+      setMicState('analisando');
+      analisarTexto(transcricaoFinal.trim());
+    } else {
+      resetMic();
+      mostrarErro('Nenhum texto reconhecido. Fale mais devagar e perto do microfone.');
+    }
+  };
+
+  renderMeses();
+  renderExtrato();
+  atualizarSaldo();
+}
+
+// ── GRAVAÇÃO ──────────────────────────────────────────────────────────────
+function toggleGravacao() {
+  esconderErro();
+  if (escutando) {
+    recognition.stop();
+  } else {
+    document.getElementById('transcricao').classList.remove('show');
+    document.getElementById('preview').classList.remove('show');
+    transcricaoFinal = '';
+    try { recognition.start(); }
+    catch(e) { mostrarErro('Erro ao iniciar microfone. Recarregue a página.'); }
+  }
+}
+
+function setMicState(state) {
+  const btn = document.getElementById('mic-btn');
+  const status = document.getElementById('mic-status');
+  btn.className = 'mic-btn';
+  if (state === 'rec') {
+    btn.classList.add('ouvindo');
+    btn.textContent = '⏹';
+    status.textContent = 'Ouvindo... toque para parar';
+    status.className = 'mic-status rec';
+  } else if (state === 'analisando') {
+    btn.classList.add('analisando');
+    btn.textContent = '⏳';
+    status.textContent = 'Analisando com IA...';
+    status.className = 'mic-status';
+  } else {
+    btn.textContent = '🎤';
+    status.textContent = 'Toque para gravar';
+    status.className = 'mic-status';
+  }
+}
+
+function resetMic() { setMicState('idle'); }
+
+// ── ANÁLISE IA ────────────────────────────────────────────────────────────
+async function analisarTexto(texto) {
+  showLoading('Identificando lançamentos com IA...');
+
+  const hoje = new Date();
+  const dataHoje = `${String(hoje.getDate()).padStart(2,'0')}/${String(hoje.getMonth()+1).padStart(2,'0')}/${hoje.getFullYear()}`;
+
+  try {
+    const resp = await fetch(CLAUDE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `Você é assistente financeiro de um corretor de imóveis brasileiro. Analise o texto e extraia TODOS os lançamentos financeiros mencionados.
+
+Texto: "${texto}"
+
+Retorne SOMENTE JSON válido, sem markdown:
+{"lancamentos":[{"tipo":"entrada" ou "saida","descricao":"texto curto","categoria":"Comissão|Aluguel|Alimentação|Transporte|Marketing|Saúde|Lazer|Educação|Moradia|Outros","valor":numero,"data":"${dataHoje}","emoji":"emoji"}]}
+
+Regras: recebimentos/comissões=entrada, gastos/despesas=saída. Retorne SOMENTE o JSON.`
+        }]
+      })
+    });
+
+    const data = await resp.json();
+    const raw = data.content?.[0]?.text || '';
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    pendentes = parsed.lancamentos || [];
+
+    esconderLoading();
+    resetMic();
+
+    if (pendentes.length === 0) {
+      mostrarErro('Não identifiquei valores financeiros. Mencione valores específicos, ex: "recebi 5 mil".');
+    } else {
+      renderPreview(pendentes);
+    }
+  } catch(e) {
+    esconderLoading();
+    resetMic();
+    mostrarErro('Erro na análise da IA. Verifique sua conexão e tente novamente.');
+    console.error(e);
+  }
+}
+
+// ── PREVIEW ───────────────────────────────────────────────────────────────
+function renderPreview(lancs) {
+  document.getElementById('pcount').textContent = lancs.length;
+  document.getElementById('preview-lista').innerHTML = lancs.map(l => `
+    <div class="li">
+      <div class="li-icon ${l.tipo}">${l.emoji||( l.tipo==='entrada'?'↑':'↓')}</div>
+      <div class="li-info">
+        <div class="li-desc">${l.descricao}</div>
+        <div class="li-meta"><span class="ctag">${l.categoria}</span>${l.data}</div>
+      </div>
+      <div class="li-val ${l.tipo}">${l.tipo==='entrada'?'+':'-'} R$ ${Number(l.valor).toLocaleString('pt-BR')}</div>
+    </div>`).join('');
+  document.getElementById('preview').classList.add('show');
+}
+
+function cancelar() {
+  pendentes = [];
+  document.getElementById('preview').classList.remove('show');
+}
+
+// ── CONFIRMAR → SHEETS ────────────────────────────────────────────────────
+async function confirmar() {
+  const btn = document.getElementById('btn-confirmar');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+  showLoading('Enviando para o Google Sheets...');
+
+  const nomeMes = `${MESES_FULL[mesAtivo]} ${anoAtivo}`;
+
+  try {
+    // Envia para Apps Script via no-cors (fire and forget)
+    fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mes: nomeMes, lancamentos: pendentes })
+    });
+
+    // Salva local
+    const dados = getDados();
+    salvar([...dados, ...pendentes.map(l => ({ ...l, id: Date.now()+Math.random() }))]);
+
+    pendentes = [];
+    document.getElementById('preview').classList.remove('show');
+    document.getElementById('transcricao').classList.remove('show');
+    esconderLoading();
+    renderExtrato();
+    atualizarSaldo();
+    toast('✓ Salvo no Google Sheets!');
+
+  } catch(e) {
+    esconderLoading();
+    mostrarErro('Erro ao salvar. Tente novamente.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✓ Salvar no Google Sheets';
+  }
+}
+
+// ── EXTRATO & SALDO ───────────────────────────────────────────────────────
+function renderExtrato() {
+  const d = getDados();
+  const el = document.getElementById('extrato');
+  if (!d.length) {
+    el.innerHTML = `<div class="vazio"><span class="big">🎤</span>Grave um áudio e a IA lança<br>tudo automaticamente aqui e no Sheets.</div>`;
+    return;
+  }
+  el.innerHTML = [...d].reverse().map(l => `
+    <div class="ei">
+      <div class="ei-data">${(l.data||'').slice(0,5)}<br>${l.emoji||''}</div>
+      <div class="ei-info"><div class="ei-desc">${l.descricao}</div><div class="ei-cat">${l.categoria}</div></div>
+      <div class="ei-val ${l.tipo}">${l.tipo==='entrada'?'+':'-'}R$${Number(l.valor).toLocaleString('pt-BR')}</div>
+    </div>`).join('');
+}
+
+function atualizarSaldo() {
+  const d = getDados();
+  const e = d.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+Number(l.valor),0);
+  const s = d.filter(l=>l.tipo==='saida').reduce((a,l)=>a+Number(l.valor),0);
+  const fmt = v => 'R$'+v.toLocaleString('pt-BR');
+  document.getElementById('tot-e').textContent = fmt(e);
+  document.getElementById('tot-s').textContent = fmt(s);
+  const el = document.getElementById('tot-l');
+  el.textContent = fmt(e-s);
+  el.style.color = (e-s)>=0 ? 'white' : '#FCA5A5';
+}
+
+// ── MESES ─────────────────────────────────────────────────────────────────
+function renderMeses() {
+  const el = document.getElementById('mes-scroll');
+  el.innerHTML = '';
+  MESES_ABR.forEach((m,i) => {
+    const b = document.createElement('button');
+    b.className = 'mes-btn'+(i===mesAtivo?' ativo':'');
+    b.textContent = m;
+    b.onclick = () => { mesAtivo=i; renderMeses(); renderExtrato(); atualizarSaldo(); };
+    el.appendChild(b);
+  });
+  setTimeout(()=>{ const a=el.querySelector('.ativo'); if(a) a.scrollIntoView({inline:'center',behavior:'smooth'}); },100);
+}
+
+// ── STORAGE ───────────────────────────────────────────────────────────────
+function getKey() { return `${KEY}_${anoAtivo}_${mesAtivo}`; }
+function getDados() { try { return JSON.parse(localStorage.getItem(getKey())||'[]'); } catch { return []; } }
+function salvar(d) { localStorage.setItem(getKey(), JSON.stringify(d)); }
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function showLoading(msg) { document.getElementById('loading-msg').textContent=msg; document.getElementById('loading').classList.add('show'); }
+function esconderLoading() { document.getElementById('loading').classList.remove('show'); }
+function mostrarErro(msg) { const e=document.getElementById('erro'); e.textContent=msg; e.classList.add('show'); }
+function esconderErro() { document.getElementById('erro').classList.remove('show'); }
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+init();
+</script>
+
+
+</body></html>
